@@ -1,0 +1,160 @@
+.boardContainer {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    overflow-x: auto;
+    min-height: calc(100vh - 200px);
+    background-color: #f8fafc;
+    direction: inherit;
+}
+
+.column {
+    background-color: #f1f5f9;
+    border-radius: 0.75rem;
+    min-width: 300px;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border: 1px solid #e2e8f0;
+}
+
+.columnHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.columnTitle {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.columnCount {
+    background-color: #e2e8f0;
+    color: #64748b;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.itemList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-grow: 1;
+}
+
+.card {
+    background-color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    cursor: grab;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    user-select: none;
+    position: relative;
+    padding-right: 2rem;
+    /* Make space for delete button */
+}
+
+[dir="rtl"] .card {
+    padding-right: 1rem;
+    padding-left: 2rem;
+}
+
+.cardActions {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    gap: 0.25rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+[dir="rtl"] .cardActions {
+    right: auto;
+    left: 0.5rem;
+}
+
+.card:hover .cardActions {
+    opacity: 1;
+}
+
+.deleteButton,
+.editButton {
+    padding: 0.25rem;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    line-height: 0;
+}
+
+.deleteButton:hover {
+    background-color: #fee2e2;
+    color: #ef4444;
+}
+
+.editButton:hover {
+    background-color: #e0f2fe;
+    color: #0ea5e9;
+}
+
+.card:active {
+    cursor: grabbing;
+}
+
+.cardDragging {
+    opacity: 0.4;
+}
+
+.cardTitle {
+    font-weight: 500;
+    color: #1e293b;
+    font-size: 0.9375rem;
+    margin-bottom: 0.5rem;
+}
+
+.cardField {
+    font-size: 0.75rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.statusIndicator {
+    width: 4px;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-top-left-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+}
+
+[dir="rtl"] .statusIndicator {
+    left: auto;
+    right: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+
+.placeholder {
+    height: 100px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 0.5rem;
+    background-color: rgba(241, 245, 249, 0.5);
+}

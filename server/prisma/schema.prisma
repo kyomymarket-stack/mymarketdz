@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SUPPORT
+  MARKETING
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(SUPPORT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model KanbanColumn {
+  id        Int      @id @default(autoincrement())
+  title     String
+  position  Int
+  type      String   @default("lead") // lead, order, ticket
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id            Int           @id @default(autoincrement())
+  firstName     String
+  lastName      String
+  email         String        @unique
+  phone         String?
+  address       String?
+  city          String?
+  country       String?
+  status        String        @default("ACTIVE") // ACTIVE, INACTIVE, VIP
+  position      Int           @default(0)
+  ltv           Float         @default(0.0)
+  tags          String[]
+  orders        Order[]
+  tickets       Ticket[]
+  interactions  Interaction[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  orderNumber   String   @unique
+  totalAmount   Float
+  status        String   // PENDING, PAID, SHIPPED, DELIVERED, REFUNDED
+  position      Int      @default(0)
+  paymentMethod String?
+  customerId    Int
+  customer      Customer @relation(fields: [customerId], references: [id])
+  createdAt     DateTime @default(now())
+}
+
+model Ticket {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  status      String   // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  position    Int      @default(0)
+  priority    String   // LOW, MEDIUM, HIGH
+  customerId  Int
+  customer    Customer @relation(fields: [customerId], references: [id])
+  assignedTo  Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Interaction {
+  id          Int      @id @default(autoincrement())
+  type        String   // EMAIL, CALL, NOTE
+  content     String
+  customerId  Int
+  customer    Customer @relation(fields: [customerId], references: [id])
+  createdAt   DateTime @default(now())
+}
