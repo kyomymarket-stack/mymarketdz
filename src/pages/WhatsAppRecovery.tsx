@@ -228,8 +228,8 @@ export default function WhatsAppRecovery() {
                                                 key={hours}
                                                 onClick={() => setSendDelay(hours)}
                                                 className={`px-3 py-2 rounded-lg text-sm font-bold transition-all ${sendDelay === hours
-                                                        ? 'bg-purple-600 text-white shadow-md'
-                                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                                    ? 'bg-purple-600 text-white shadow-md'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                                     }`}
                                             >
                                                 {hours}h
@@ -436,7 +436,7 @@ export default function WhatsAppRecovery() {
                                             <span>Dynamic Variables</span>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
-                                            {['{{name}}', '{{link}}', '{{total}}', '{{order_id}}'].map(variable => (
+                                            {['{{name}}', '{{link}}', '{{total}}', '{{order_id}}', '{{items}}', '{{store_name}}'].map(variable => (
                                                 <button
                                                     key={variable}
                                                     onClick={() => insertVariable(variable)}

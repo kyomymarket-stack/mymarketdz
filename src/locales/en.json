@@ -876,6 +876,7 @@
         "avg_lead_time": "Avg. Lead Time",
         "search_placeholder": "Search Algerian delivery companies...",
         "technical_integration": "Technical Integration",
+        "bind_now": "BIND NOW",
         "setup_subtitle": "Link your partner credentials in 4 steps",
         "step1_title": "Obtain Credentials",
         "step1_body": "Go to your delivery company Merchant Portal and generate your API Key & Secret Token.",

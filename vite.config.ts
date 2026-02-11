@@ -11,4 +11,9 @@ export default defineConfig({
     tailwindcss(),
     viteSingleFile(),
   ],
+  server: {
+    open: true,
+    port: 5173,
+    host: true
+  }
 })

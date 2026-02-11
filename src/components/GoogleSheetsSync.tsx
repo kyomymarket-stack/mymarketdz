@@ -24,6 +24,10 @@ export function GoogleSheetsSync({ data, dataType, sheetName, onSync }: GoogleSh
         localStorage.getItem(`google_script_url_${dataType}`) ||
         localStorage.getItem('google_script_url') || ''
     );
+    const [spreadsheetId, setSpreadsheetId] = useState(
+        localStorage.getItem(`google_spreadsheet_id_${dataType}`) ||
+        localStorage.getItem('google_spreadsheet_id') || ''
+    );
 
     // Sync State
     const [syncing, setSyncing] = useState(false);
@@ -44,9 +48,9 @@ export function GoogleSheetsSync({ data, dataType, sheetName, onSync }: GoogleSh
 
     const handleDisconnect = () => {
         setScriptUrl('');
+        setSpreadsheetId('');
         localStorage.removeItem(`google_script_url_${dataType}`);
-        // Optional: Also clear global if we want strictly separated
-        // localStorage.removeItem('google_script_url'); 
+        localStorage.removeItem(`google_spreadsheet_id_${dataType}`);
         setSyncStatus('idle');
     };
 
@@ -57,10 +61,16 @@ export function GoogleSheetsSync({ data, dataType, sheetName, onSync }: GoogleSh
         }
         // Save as default for this type
         localStorage.setItem(`google_script_url_${dataType}`, scriptUrl);
+        localStorage.setItem(`google_spreadsheet_id_${dataType}`, spreadsheetId);
+
         // Also save as global fallback if not set
         if (!localStorage.getItem('google_script_url')) {
             localStorage.setItem('google_script_url', scriptUrl);
         }
+        if (spreadsheetId && !localStorage.getItem('google_spreadsheet_id')) {
+            localStorage.setItem('google_spreadsheet_id', spreadsheetId);
+        }
+
         setShowConfigModal(false);
         setErrorMessage("");
     };
@@ -83,6 +93,7 @@ export function GoogleSheetsSync({ data, dataType, sheetName, onSync }: GoogleSh
             // We'll try standard CORS first. 
 
             const payload = {
+                spreadsheetId: spreadsheetId,
                 sheetName: targetSheetName,
                 data: syncData,
                 timestamp: new Date().toISOString()
@@ -152,26 +163,39 @@ function doPost(e) {
   try {
     const jsonString = e.postData.contents;
     const payload = JSON.parse(jsonString);
+    const spreadsheetId = payload.spreadsheetId;
     const sheetName = payload.sheetName || "Sheet1";
-    const data = payload.data; // Expecting [[header1, header2], [row1...], [row2...]]
+    const data = payload.data; 
     
     if (!data || !Array.isArray(data)) {
       throw new Error("Invalid data format");
     }
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(sheetName);
+    let ss;
+    if (spreadsheetId) {
+      ss = SpreadsheetApp.openById(spreadsheetId);
+    } else {
+      ss = SpreadsheetApp.getActiveSpreadsheet();
+    }
     
+    let sheet = ss.getSheetByName(sheetName);
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
     }
     
-    // Clear existing content
     sheet.clear();
     
-    // Write new data
     if (data.length > 0) {
       sheet.getRange(1, 1, data.length, data[0].length).setValues(data);
+      
+      // Formatting
+      const headerRange = sheet.getRange(1, 1, 1, data[0].length);
+      headerRange.setFontWeight('bold');
+      headerRange.setBackground('#f3f4f6');
+      
+      for (let i = 1; i <= data[0].length; i++) {
+        sheet.autoResizeColumn(i);
+      }
     }
     
     return ContentService
@@ -325,17 +349,38 @@ function doPost(e) {
                                 </ol>
                             </div>
 
-                            <div className="space-y-2 bg-gray-50 p-4 rounded-lg border border-gray-100">
-                                <label className="block text-sm font-medium text-gray-900">Step 3: Paste Web App URL</label>
-                                <Input
-                                    value={scriptUrl}
-                                    onChange={(e) => setScriptUrl(e.target.value)}
-                                    placeholder="https://script.google.com/macros/s/..."
-                                    className="bg-white font-mono text-xs"
-                                />
-                                <p className="text-xs text-gray-500">
-                                    Paste the URL generated after deployment here.
-                                </p>
+                            <div className="space-y-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-gray-900">Step 3: Paste Web App URL</label>
+                                    <Input
+                                        value={scriptUrl}
+                                        onChange={(e) => setScriptUrl(e.target.value)}
+                                        placeholder="https://script.google.com/macros/s/..."
+                                        className="bg-white font-mono text-xs"
+                                    />
+                                    <p className="text-xs text-gray-500">
+                                        Paste the URL generated after deployment here.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-1">
+                                        <label className="block text-sm font-medium text-gray-900">Spreadsheet ID (Optional)</label>
+                                        <div className="group relative">
+                                            <HelpCircle size={14} className="text-gray-400 cursor-help" />
+                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-gray-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                                                Found in URL: .../d/<strong>SPREADSHEET_ID</strong>/edit...
+                                                Leave empty if the script is bound to the sheet.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <Input
+                                        value={spreadsheetId}
+                                        onChange={(e) => setSpreadsheetId(e.target.value)}
+                                        placeholder="e.g. 1aBC...xYz"
+                                        className="bg-white font-mono text-xs"
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex justify-end gap-2 pt-2">

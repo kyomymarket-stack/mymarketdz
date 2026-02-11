@@ -314,7 +314,7 @@ export default function DeliveryCompanies() {
                                                     className="group bg-white dark:bg-slate-800 p-4 rounded-3xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/10 transition-all cursor-pointer flex items-center justify-between gap-6"
                                                 >
                                                     <div className="flex items-center gap-6">
-                                                        <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${company.color} flex items-center justify-center text-white font-black text-2xl shadow-lg ring-4 ring-slate-50 dark:ring-slate-800 shrink-0`}>
+                                                        <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-2xl shadow-lg ring-4 ring-slate-50 dark:ring-slate-800 shrink-0`}>
                                                             {company.logoUrl ? (
                                                                 <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover rounded-2xl" />
                                                             ) : company.name.charAt(0)}
@@ -345,51 +345,60 @@ export default function DeliveryCompanies() {
                                         return (
                                             <motion.div
                                                 key={company.id}
-                                                initial={{ opacity: 0, y: 20 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: i * 0.05 }}
+                                                initial={{ opacity: 0, scale: 0.95 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                transition={{ delay: i * 0.03 }}
                                                 onClick={() => setSelectedCompany(company)}
-                                                className="group relative flex flex-col p-6 rounded-[2.5rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500/30 hover:shadow-2xl hover:shadow-indigo-500/10 transition-all cursor-pointer overflow-hidden"
+                                                className={`group relative flex flex-col items-center justify-between p-8 rounded-3xl border ${company.bgColor || 'bg-white'} ${company.borderColor || 'border-slate-200'} transition-all cursor-pointer hover:shadow-xl hover:-translate-y-1 min-h-[300px]`}
                                             >
-                                                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-slate-50 to-transparent dark:from-white/5 rounded-bl-[4rem] -mr-8 -mt-8 pointer-events-none transition-all group-hover:scale-110" />
-
-                                                <div className="flex items-start justify-between mb-8 relative z-10">
-                                                    <div className={`w-18 h-18 rounded-[1.5rem] bg-gradient-to-br ${company.color} flex items-center justify-center shadow-xl shadow-slate-200/50 dark:shadow-none group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300 ring-4 ring-white dark:ring-slate-800`}>
+                                                <div className="flex flex-col items-center text-center space-y-6 w-full">
+                                                    {/* Logo Container */}
+                                                    <div className="w-24 h-24 rounded-full bg-white shadow-md flex items-center justify-center p-2 overflow-hidden ring-4 ring-white/50 group-hover:scale-110 transition-transform duration-300">
                                                         {company.logoUrl ? (
-                                                            <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover rounded-[1.5rem]" />
+                                                            <img
+                                                                src={company.logoUrl}
+                                                                alt={company.name}
+                                                                className="w-full h-full object-contain"
+                                                                onError={(e) => {
+                                                                    (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(company.name)}&background=ffffff&color=000000&bold=true`;
+                                                                }}
+                                                            />
                                                         ) : (
-                                                            <span className="text-white text-3xl font-black">{company.name.charAt(0)}</span>
+                                                            <span className="text-3xl font-black text-slate-800">{company.name.charAt(0)}</span>
                                                         )}
                                                     </div>
-                                                    {isConnected && (
-                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-400/10 backdrop-blur-md text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest border border-emerald-400/20 shadow-sm">
-                                                            <Zap size={10} className="fill-current" /> {t('common.connected') || 'ON'}
+
+                                                    {/* Company Info */}
+                                                    <div className="space-y-2">
+                                                        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-800 h-10 flex items-center justify-center leading-snug">
+                                                            {company.name}
+                                                        </h3>
+                                                    </div>
+                                                </div>
+
+                                                {/* Action Button */}
+                                                <div className="w-full mt-6">
+                                                    {isConnected ? (
+                                                        <div className="w-full py-2.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30">
+                                                            <Zap size={14} className="fill-current" />
+                                                            {t('delivery.connected') || 'CONNECTÉ'}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="w-full py-2.5 rounded-xl bg-[#ff3358] text-white text-[11px] font-black uppercase tracking-wider flex items-center justify-center shadow-lg shadow-red-500/30 group-hover:bg-[#e62e4f] transition-colors">
+                                                            {t('delivery.bind_now') || 'LIEZ MAINTENANT'}
                                                         </div>
                                                     )}
                                                 </div>
 
-                                                <div className="space-y-3 relative z-10 flex-1">
-                                                    <h3 className="text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-none group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{company.name}</h3>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-500 uppercase tracking-wide border border-slate-200 dark:border-slate-700">{company.type}</span>
-                                                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-500 uppercase tracking-wide border border-slate-200 dark:border-slate-700 flex items-center gap-1">
-                                                            <Globe size={10} /> {company.region}
-                                                        </span>
+                                                {/* Status Indicator */}
+                                                {isConnected && (
+                                                    <div className="absolute top-4 right-4">
+                                                        <div className="flex h-2 w-2 relative">
+                                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                                        </div>
                                                     </div>
-                                                </div>
-
-                                                <div className="pt-8 mt-auto flex items-center justify-between border-t border-slate-100 dark:border-slate-700/50 relative z-10">
-                                                    <div className="text-xs font-bold text-slate-400">
-                                                        {isConnected ? (
-                                                            <span className="text-emerald-500">{t('delivery.sync_active') || 'Sync Active'}</span>
-                                                        ) : (
-                                                            <span>{t('delivery.not_connected') || 'Not Connected'}</span>
-                                                        )}
-                                                    </div>
-                                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${isConnected ? 'bg-emerald-50 text-emerald-500' : 'bg-slate-50 dark:bg-slate-700 text-slate-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:translate-x-1'}`}>
-                                                        {isConnected ? <ShieldCheck size={18} /> : <ArrowUpRight size={20} />}
-                                                    </div>
-                                                </div>
+                                                )}
                                             </motion.div>
                                         );
                                     })}
@@ -515,7 +524,7 @@ export default function DeliveryCompanies() {
 
                             <div className="flex-1 overflow-y-auto p-10 custom-scrollbar relative">
                                 <div className="flex items-center justify-between mb-10">
-                                    <div className={`w-24 h-24 rounded-[2rem] bg-gradient-to-br ${selectedCompany.color} flex items-center justify-center overflow-hidden shadow-2xl shadow-indigo-500/10 ring-8 ring-white dark:ring-slate-900`}>
+                                    <div className={`w-24 h-24 rounded-[2rem] bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center overflow-hidden shadow-2xl shadow-indigo-500/10 ring-8 ring-white dark:ring-slate-900`}>
                                         {selectedCompany.logoUrl ? (
                                             <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="w-full h-full object-cover" />
                                         ) : (
